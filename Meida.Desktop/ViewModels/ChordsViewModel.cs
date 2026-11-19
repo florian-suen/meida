@@ -4,8 +4,6 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace Meida.Desktop.ViewModels;
 
- 
-
 public partial class ChordsViewModel : ViewModelBase
 {
     

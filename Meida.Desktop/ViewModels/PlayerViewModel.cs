@@ -15,7 +15,7 @@ public partial class PlayerViewModel : ViewModelBase
     [ObservableProperty] private bool _isPlaying;
     [ObservableProperty] private bool _isRepeating;
     [ObservableProperty] private double _playheadX;
-    [ObservableProperty] private double _boardWidth = 800;
+    [ObservableProperty] private double _boardWidth = 700;
     [ObservableProperty] private int _currentChordIndex = -1;
     private CancellationTokenSource? _cts;
     public ObservableCollection<FingerPosition> AllTabNotes { get; } = new();
@@ -44,19 +44,17 @@ public partial class PlayerViewModel : ViewModelBase
         const double stringSpacing = 25;
         const double topMargin = 20;
 
-        // Calculate total board width based on how many chords we have
+     
         BoardWidth = Math.Max(800, SelectedChordsOrder.Count * PixelsPerChord + 200);
 
         for (var i = 0; i < SelectedChordsOrder.Count; i++)
         {
             var chord = SelectedChordsOrder[i];
-
-            // The X position is the chord's index * width, plus 100 to center it in the block
             var noteX = i * PixelsPerChord + 100;
 
             foreach (var finger in chord.Fingers)
             {
-                // Calculate Y: String 1 is top, String 6 is bottom
+              
                 var y = topMargin + (finger.StringNumber - 1) * stringSpacing;
 
                 finger.TimelineX = noteX;

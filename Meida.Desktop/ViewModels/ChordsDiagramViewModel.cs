@@ -1,4 +1,5 @@
 ﻿using System.Collections.ObjectModel;
+using Avalonia;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -6,20 +7,20 @@ namespace Meida.Desktop.ViewModels;
 
 public partial class FingerPosition : ObservableObject
 {
+    private const double MarkerSize = 18;
+    
     [ObservableProperty] private int _fingerNumber;
     [ObservableProperty] private int _stringNumber;
     [ObservableProperty] private int _fretNumber;
-
-
     [ObservableProperty] private double _timelineX;
-    [ObservableProperty] private double _tabY;    
+    [ObservableProperty] private double _tabY;
+
+    public double XPosition => 111 - (StringNumber - 1) * 20;
+    public double YPosition => 33 + (FretNumber - 1) * 25;
 
 
-   
- 
-
-
-   
+    public Thickness PositionMargin =>
+        new(XPosition - MarkerSize / 2, YPosition - MarkerSize / 2, 0, 0);
 }
 
 public partial class ChordsDiagramViewModel : ObservableObject

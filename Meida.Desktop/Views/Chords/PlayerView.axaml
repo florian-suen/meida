@@ -38,7 +38,7 @@
 
 
         <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" Height="200">
-            <Grid Width="{Binding BoardWidth}" Height="200">
+            <Grid Width="{Binding BoardWidth}" Height="135">
 
 
                 <Canvas>
@@ -59,12 +59,6 @@
                         </ItemsPanelTemplate>
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
-
-
-                        <ItemsControl.ItemContainerTheme>
-                        </ItemsControl.ItemContainerTheme>
-
-
                         <DataTemplate x:DataType="vm:FingerPosition">
                             <Grid Canvas.Left="{Binding TimelineX}" Canvas.Top="{Binding TabY}">
                                 <Ellipse Width="24" Height="24" Fill="#AD3341" Stroke="White" StrokeThickness="1" />
@@ -74,7 +68,7 @@
                             </Grid>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
-                </ItemsControl>
+                </ItemsControl> 
 
                 <Canvas IsHitTestVisible="False">
                     <Line Canvas.Left="{Binding PlayheadX}"
