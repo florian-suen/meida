@@ -8,9 +8,12 @@
              xmlns:sukiUi="clr-namespace:SukiUI.Controls;assembly=SukiUI"
              x:DataType="vm:ChordsViewModel"
              x:Class="Meida.Desktop.Views.Chords.MajorView">
+    <Grid Height="600">
 
-    <ItemsControl
-        ItemsSource="{Binding MajChords }">
+
+        <ScrollViewer VerticalScrollBarVisibility="Hidden">
+            <ItemsControl
+                ItemsSource="{Binding MajChords }">
         <ItemsControl.ItemsPanel>
             <ItemsPanelTemplate>
                 <WrapPanel ItemSpacing="20" LineSpacing="20" Margin="30"
@@ -25,5 +28,6 @@
             </DataTemplate>
         </ItemsControl.ItemTemplate>
     </ItemsControl>
-
+        </ScrollViewer>
+    </Grid>
 </UserControl>

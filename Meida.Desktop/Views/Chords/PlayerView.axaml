@@ -37,58 +37,72 @@
                   SelectedItem="{Binding SelectedItem}" />-->
 
 
-        <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" Height="200">
-            <Grid Width="{Binding BoardWidth}" Height="135">
+        <ScrollViewer Offset="{Binding ViewportOffset, Mode=OneWay}" HorizontalScrollBarVisibility="Hidden"
+                      VerticalScrollBarVisibility="Disabled"
+                      Height="200">
+            <Canvas Height="133" Width="{Binding BoardWidth}">
+                <TextBlock Canvas.Top="10">e</TextBlock>
+                <TextBlock Canvas.Top="36">B</TextBlock>
+                <TextBlock Canvas.Top="61">G</TextBlock>
+                <TextBlock Canvas.Top="87">D</TextBlock>
+                <TextBlock Canvas.Top="111">A</TextBlock>
+                <TextBlock Canvas.Top="137">E</TextBlock>
+                <Rectangle Canvas.Top="20" Canvas.Left="15" Height="1" Fill="Gray" Width="{Binding BoardWidth}" />
+                <Rectangle Canvas.Top="45" Canvas.Left="15" Height="1" Fill="Gray" Width="{Binding BoardWidth}" />
+                <Rectangle Canvas.Top="70" Canvas.Left="15" Height="1" Fill="Gray" Width="{Binding BoardWidth}" />
+                <Rectangle Canvas.Top="95" Canvas.Left="15" Height="1" Fill="Gray" Width="{Binding BoardWidth}" />
+                <Rectangle Canvas.Top="120" Canvas.Left="15" Height="1" Fill="Gray" Width="{Binding BoardWidth}" />
+                <Rectangle Canvas.Top="145" Canvas.Left="15" Height="1" Fill="Gray" Width="{Binding BoardWidth}" />
 
 
-                <Canvas>
-                    <Rectangle Canvas.Top="20" Height="1" Fill="Gray" Width="{Binding BoardWidth}" />
-                    <Rectangle Canvas.Top="45" Height="1" Fill="Gray" Width="{Binding BoardWidth}" />
-                    <Rectangle Canvas.Top="70" Height="1" Fill="Gray" Width="{Binding BoardWidth}" />
-                    <Rectangle Canvas.Top="95" Height="1" Fill="Gray" Width="{Binding BoardWidth}" />
-                    <Rectangle Canvas.Top="120" Height="1" Fill="Gray" Width="{Binding BoardWidth}" />
-                    <Rectangle Canvas.Top="145" Height="1" Fill="Gray" Width="{Binding BoardWidth}" />
-
-                </Canvas>
-
-
-                <ItemsControl ItemsSource="{Binding AllTabNotes}">
+                <ItemsControl Canvas.Top="0" Canvas.Left="0" ItemsSource="{Binding AllTabNotes}">
+                    <ItemsControl.Styles>
+                        <Style Selector="ContentPresenter">
+                            <Setter Property="Canvas.Left" Value="{ReflectionBinding TimelineX}" />
+                            <Setter Property="Canvas.Top" Value="{ReflectionBinding TabY}" />
+                        </Style>
+                    </ItemsControl.Styles>
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
-                            <Canvas />
+                            <Canvas Width="{Binding $parent[Canvas].Width}"
+                                    Height="200" />
                         </ItemsPanelTemplate>
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="vm:FingerPosition">
-                            <Grid Canvas.Left="{Binding TimelineX}" Canvas.Top="{Binding TabY}">
-                                <Ellipse Width="24" Height="24" Fill="#AD3341" Stroke="White" StrokeThickness="1" />
-                                <TextBlock Text="{Binding FingerNumber}"
-                                           Foreground="White" FontSize="12" FontWeight="Bold"
+
+                            <Grid Canvas.Top="{Binding TabY}"
+                                  Canvas.Left="{Binding TimelineX}">
+                                <Ellipse Width="14" Height="14" Fill="SteelBlue" Stroke="#ACADCB"
+                                         StrokeThickness="1" />
+                                <TextBlock Text="{Binding FretBaseNumber}"
+                                           Foreground="White" FontSize="10" FontWeight="Bold"
                                            HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Grid>
+                       
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl> 
 
-                <Canvas IsHitTestVisible="False">
+             
                     <Line Canvas.Left="{Binding PlayheadX}"
                           StartPoint="0,0" EndPoint="0,200"
                           Stroke="#AD3341" StrokeThickness="3" />
-                </Canvas>
+              
 
-            </Grid>
+                </Canvas>
         </ScrollViewer>
        
         
         
         <StackPanel Spacing="10" VerticalAlignment="Center" HorizontalAlignment="Center" Orientation="Horizontal">
-            <Button Cursor="Hand" Padding="0" Margin="0" BorderThickness="0">
+            <Button Command="{Binding PrevChordCommand}" Cursor="Hand" Padding="0" Margin="0" BorderThickness="0">
                 <materialIcons:MaterialIcon Width="50" Kind="SkipPreviousOutline" />
             </Button>
             <Button Command="{Binding PlayCommand}" Cursor="Hand" Padding="0" Margin="0" BorderThickness="0">
-                <materialIcons:MaterialIcon Width="60" Kind="PlayCircle" />
+                <materialIcons:MaterialIcon Width="60" Kind="{Binding PlayIconKind}" />
             </Button>
-            <Button Cursor="Hand" Padding="0" Margin="0" BorderThickness="0">
+            <Button Command="{Binding NextChordCommand}" Cursor="Hand" Padding="0" Margin="0" BorderThickness="0">
                 <materialIcons:MaterialIcon Width="50" Kind="SkipNextOutline" />
             </Button>
 

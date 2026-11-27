@@ -8,7 +8,7 @@
              xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
              x:Class="Meida.Desktop.Views.Chords.ChordsView"
              x:DataType="vm:ChordsViewModel">
-    <ScrollViewer>
+ 
         <StackPanel>
             <TextBlock Margin="0,0,38,10" Text="Chords"
                        FontSize="34"
@@ -21,7 +21,7 @@
                 <TabItem Cursor="Hand" Header="Minor">
                     <views:MinorView />
                 </TabItem>
-                <TabItem Cursor="Hand" Foreground="#3389AB" Margin="48,0,0,0">
+                <TabItem IsSelected="{Binding IsPlayerSelected}" Cursor="Hand" Foreground="#3389AB" Margin="48,0,0,0">
                     <TabItem.Styles>
                         <Style Selector="TabItem:selected">
                             <Setter Property="Foreground" Value="#6366F1" />
@@ -40,5 +40,4 @@
                 </TabItem>
             </TabControl>
         </StackPanel>
-    </ScrollViewer>
 </UserControl>

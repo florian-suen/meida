@@ -63,11 +63,11 @@
                     CornerRadius="20 ,0,0,20"
                     ClipToBounds="False"
                     BoxShadow="0 4 15 0 #40000000">
-                <sukiUi:SukiSideMenu
-                    ItemsSource="{Binding MenuItems, Mode=OneWay}"
-                    SidebarToggleEnabled="True"
-                    ClipToBounds="False"
-                    IsSearchEnabled="True">
+                <sukiUi:SukiSideMenu SelectedItem="{Binding ActivePage , Mode=TwoWay }"
+                                     ItemsSource="{Binding MenuItems, Mode=OneWay}"
+                                     SidebarToggleEnabled="True"
+                                     ClipToBounds="False"
+                                     IsSearchEnabled="True">
                     <sukiUi:SukiSideMenu.ItemTemplate>
                         <DataTemplate>
                             <sukiUi:SukiSideMenuItem />

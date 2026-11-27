@@ -7,6 +7,10 @@
              xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
              x:Class="Meida.Desktop.Views.Chords.ChordsDiagramView"
              x:DataType="vm:ChordsDiagramViewModel">
+
+    <UserControl.Resources>
+        <vm:StringNumberToXConverter x:Key="StringToX" />
+    </UserControl.Resources>
     <StackPanel>
         <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Orientation="Horizontal"
                     Spacing="10">
@@ -26,6 +30,10 @@
                 Text="{Binding BaseFretLabel}"
                 FontSize="10" FontWeight="Bold"
                 Foreground="White" />
+
+
+      
+            
             <Grid Width="120" Height="120">
                 <Line StartPoint="10,20" EndPoint="10,120" Stroke="{DynamicResource ThemeForegroundBrush}"
                       StrokeThickness="2" />
@@ -49,6 +57,34 @@
                       StrokeThickness="1" />
                 <Line StartPoint="10,120" EndPoint="110,120" Stroke="{DynamicResource ThemeBorderLowBrush}"
                       StrokeThickness="1" />
+
+                <Canvas>
+                    <ItemsControl ItemsSource="{Binding Muted}">
+                        <ItemsControl.Styles>
+                            <Style Selector="ContentPresenter">
+                                <Setter Property="Canvas.Left" Value="{Binding Converter={StaticResource StringToX} }" />
+                                <Setter Property="Canvas.Top" Value="8" />
+                            </Style>
+                        </ItemsControl.Styles>
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <Canvas Height="100" Width="100" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Width="7" Height="7">
+                                    <Line StartPoint="0,0" EndPoint="7,7"
+                                          Stroke="AntiqueWhite" StrokeThickness="2" />
+                                    <Line StartPoint="7,0" EndPoint="0,7"
+                                          Stroke="AntiqueWhite" StrokeThickness="2" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                </Canvas>
+                
                 <ItemsControl ItemsSource="{Binding Fingers}">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
@@ -60,7 +96,7 @@
                             <Grid Width="16" Height="16"
                                   HorizontalAlignment="Left" VerticalAlignment="Top"
                                   Margin="{Binding PositionMargin}">
-                                <Ellipse Fill="#6E4F6E" />
+                                <Ellipse Fill="#446494" />
                                 <TextBlock Text="{Binding FingerNumber}"
                                            FontSize="10"
                                            FontWeight="Bold"

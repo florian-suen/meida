@@ -20,9 +20,87 @@ public partial class MainWindowViewModel : ViewModelBase
 {
     public MetronomeViewModel Metronome { get; }
 
-    public MainWindowViewModel()
+    public PlayerViewModel Player { get; }
+    public ChordsViewModel Chords { get; }
+
+
+    public MainWindowViewModel(PlayerViewModel playerVm, ChordsViewModel chordsVm)
     {
-        Metronome = new MetronomeViewModel(new MetronomeService()); 
+        Chords = chordsVm;
+        Player = playerVm;
+
+        MenuItems =
+        [
+            new SukiSideMenuItem
+            {
+                Header = "Home",
+                Icon = new MaterialIcon
+                {
+                    Kind = MaterialIconKind.Home,
+                    Width = 24,
+                    Height = 24
+                },
+                PageContent = new HomeView()
+            },
+            new SukiSideMenuItem
+            {
+                Header = "Chords",
+                Icon = new MaterialIcon
+                {
+                    Kind = MaterialIconKind.MusicNote,
+                    Width = 24,
+                    Height = 24
+                },
+                PageContent = new ChordsView { DataContext = Chords }
+            },
+            new SukiSideMenuItem
+            {
+                Header = "Scales",
+                Icon = new MaterialIcon
+                {
+                    Kind = MaterialIconKind.MusicAccidentalFlat,
+                    Width = 24,
+                    Height = 24
+                },
+                PageContent = new ScalesView { DataContext = new ScalesViewModel() }
+            },
+            new SukiSideMenuItem
+            {
+                Header = "Videos",
+                Icon = new MaterialIcon
+                {
+                    Kind = MaterialIconKind.VideoBox,
+                    Width = 24,
+                    Height = 24
+                },
+                PageContent = new VideosView()
+            },
+            new SukiSideMenuItem
+            {
+                Header = "Songs",
+                Icon = new MaterialIcon
+                {
+                    Kind = MaterialIconKind.BoxMusic,
+                    Width = 24,
+                    Height = 24
+                },
+                PageContent = new SongsView()
+            },
+            new SukiSideMenuItem
+            {
+                Header = "Settings",
+                Icon = new MaterialIcon
+                {
+                    Kind = MaterialIconKind.Settings,
+                    Width = 24,
+                    Height = 24
+                },
+                PageContent = new SettingsView()
+            }
+        ];
+
+
+        Metronome = new MetronomeViewModel(new MetronomeService());
         OpenMetronomeCommand = new RelayCommand(ExecuteOpenMetronome);
         NavigateCommand = new RelayCommand(parameter =>
         {
@@ -38,75 +116,16 @@ public partial class MainWindowViewModel : ViewModelBase
     public ISukiDialogManager DialogManager { get; } = new SukiDialogManager();
     public ICommand OpenMetronomeCommand { get; }
 
-    public ObservableCollection<SukiSideMenuItem> MenuItems { get; set; } =
-    [
-        new()
-        {
-            Header = "Home",
-            Icon = new MaterialIcon
-            {
-                Kind = MaterialIconKind.Home,
-                Width = 24,
-                Height = 24,
-            },
-            PageContent = new HomeView()
-        },
-        new()
-        {
-            Header = "Chords",
-            Icon = new MaterialIcon
-            {
-                Kind = MaterialIconKind.MusicNote,
-                Width = 24,
-                Height = 24,
-            },
-            PageContent = new ChordsView { DataContext = new ChordsViewModel() },
-        },
-        new()
-        {
-            Header = "Scales",
-            Icon = new MaterialIcon
-            {
-                Kind = MaterialIconKind.MusicAccidentalFlat,
-                Width = 24,
-                Height = 24,
-            },
-            PageContent = new ScalesView { DataContext = new ScalesViewModel() },
-        },
-        new()
-        {
-            Header = "Videos",
-            Icon = new MaterialIcon
-            {
-                Kind = MaterialIconKind.VideoBox,
-                Width = 24,
-                Height = 24,
-            },
-            PageContent = new VideosView(),
-        },
-        new()
-        {
-            Header = "Songs",
-            Icon = new MaterialIcon
-            {
-                Kind = MaterialIconKind.BoxMusic,
-                Width = 24,
-                Height = 24,
-            },
-            PageContent = new SongsView(),
-        },
-        new()
-        {
-            Header = "Settings",
-            Icon = new MaterialIcon
-            {
-                Kind = MaterialIconKind.Settings,
-                Width = 24,
-                Height = 24,
-            },
-            PageContent = new SettingsView(),
-        },
-    ];
+    [ObservableProperty] private object? _activePage;
+
+
+    partial void OnActivePageChanged(object? obj)
+    {
+        if (Player.IsPlaying) _ = Player.Play();
+    }
+
+    public ObservableCollection<SukiSideMenuItem> MenuItems { get; set; }
+   
 
     public ICommand NavigateCommand { get; }
     [ObservableProperty] private bool _showHeaderBeats = true;
@@ -145,7 +164,7 @@ public partial class MainWindowViewModel : ViewModelBase
     )
     {
         if (EqualityComparer<T>.Default.Equals(field, value))
-            return false; // No change needed
+            return false;  
 
         field = value;
 
