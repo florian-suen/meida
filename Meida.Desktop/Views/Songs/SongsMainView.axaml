@@ -2,29 +2,25 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
-             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
              xmlns:vm="clr-namespace:Meida.Desktop.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
              xmlns:sukiUi="clr-namespace:SukiUI.Controls;assembly=SukiUI"
-             x:DataType="vm:SongsViewModel"
-             x:Class="Meida.Desktop.Views.SongsView">
-    <UserControl.DataContext>
-        <vm:SongsViewModel />
-    </UserControl.DataContext>
+             x:Class="Meida.Desktop.Views.Songs.SongsMainView">
     <ScrollViewer HorizontalAlignment="Center" Margin="0,0,0,20">
         <StackPanel>
             <TextBlock Margin="0,0,38,30" Text="Songs"
                        FontSize="34"
                        FontWeight="Bold"
                        HorizontalAlignment="Center" />
-            <ItemsControl ItemsSource="{Binding Songs }">
+            <ItemsControl x:DataType="vm:SongsMainViewModel" ItemsSource="{Binding  Songs }">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
                         <WrapPanel ItemSpacing="20" LineSpacing="20" Margin="20,0" />
                     </ItemsPanelTemplate>
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
-                    <DataTemplate>
+                    <DataTemplate x:DataType="vm:Song">
                         <sukiUi:GlassCard Width="320">
                             <StackPanel Spacing="20">
                                 <Image Source="{Binding Source}"
@@ -42,11 +38,17 @@
                                     </TextBlock>
                                     <StackPanel Margin="0,15,0,0" HorizontalAlignment="Right" Spacing="20"
                                                 Orientation="Horizontal">
-                                        <Button Background="MediumPurple" Classes="Flat">Learn</Button>
-                                        <Button BorderThickness="0" Padding="0" Margin="0">
+                                        <Button Cursor="Hand"
+                                                CommandParameter="{Binding}"
+                                                Command="{Binding $parent[ItemsControl].((vm:SongsMainViewModel)DataContext)?.GoToPlayer}"
+                                                Background="MediumPurple"
+                                                Classes="Flat">
+                                            Learn
+                                        </Button>
+                                        <Button Cursor="Hand" BorderThickness="0" Padding="0" Margin="0">
                                             <materialIcons:MaterialIcon Width="40" Kind="Download" />
                                         </Button>
-                                        <Button BorderThickness="0" Padding="0" Margin="0">
+                                        <Button Cursor="Hand" BorderThickness="0" Padding="0" Margin="0">
                                             <materialIcons:MaterialIcon Width="40" Kind="PlayCircleFilled" />
                                         </Button>
                                     </StackPanel>

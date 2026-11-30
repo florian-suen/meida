@@ -50,8 +50,6 @@ public partial class PlayerViewModel : ViewModelBase
 
     public PlayerViewModel()
     {
-        //if (selectedChordsOrder is not null && selectedChordsOrder.Count > 0) SelectedChordsOrder = selectedChordsOrder; else
-        
         SelectedChordsOrder.CollectionChanged += OnChordsChanged;
     }
 
@@ -60,8 +58,6 @@ public partial class PlayerViewModel : ViewModelBase
 
     private void OnChordsChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
-        Console.Write("HI");
-
         if (IsPlaying)
         {
             _cts?.Cancel();

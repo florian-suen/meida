@@ -1,0 +1,29 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             xmlns:vm="clr-namespace:Meida.Desktop.ViewModels"
+             xmlns:views="clr-namespace:Meida.Desktop.Views.Songs"
+             x:DataType="vm:SongsViewModel"
+             x:Class="Meida.Desktop.Views.SongsView">
+    <UserControl.DataContext>
+        <vm:SongsViewModel />
+    </UserControl.DataContext>
+
+    <UserControl.DataTemplates>
+        <DataTemplate DataType="vm:SongsMainViewModel">
+            <views:SongsMainView />
+        </DataTemplate>
+        <DataTemplate DataType="vm:SongPlayerViewModel">
+            <views:SongPlayerView />
+        </DataTemplate>
+    </UserControl.DataTemplates>
+    <Grid RowDefinitions="*">
+        <TransitioningContentControl Grid.Row="0" Content="{Binding CurrentPage}">
+            <TransitioningContentControl.PageTransition>
+                <CrossFade Duration="0:0:0.25" />
+            </TransitioningContentControl.PageTransition>
+        </TransitioningContentControl>
+    </Grid>
+</UserControl>

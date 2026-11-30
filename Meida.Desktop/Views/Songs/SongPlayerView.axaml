@@ -1,0 +1,136 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:sukiUi="clr-namespace:SukiUI.Controls;assembly=SukiUI"
+             xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             xmlns:vm="using:Meida.Desktop.ViewModels"
+             x:Class="Meida.Desktop.Views.Songs.SongPlayerView"
+             x:DataType="vm:SongPlayerViewModel">
+
+    <UserControl.Styles>
+        <Style Selector="sukiUi|GlassCard.current">
+
+            <Setter Property="Background" Value="Aqua" />
+
+        </Style>
+
+
+        <Style Selector="ToggleButton.repeat-btn">
+            <Setter Property="Foreground" Value="Gray" />
+        </Style>
+
+
+        <Style Selector="ToggleButton.repeat-btn:checked">
+            <Setter Property="Foreground" Value="#AD3341" />
+        </Style>
+
+
+    </UserControl.Styles>
+
+
+    <StackPanel Margin="10,0">
+        <Button HorizontalAlignment="Left" Padding="0,10" BorderThickness="1" BorderBrush="#B7B4AF"
+                Width="50"
+                Command="{Binding GoToMainSongs}">
+            <materialIcons:MaterialIcon VerticalAlignment="Center" HorizontalAlignment="Center"
+                                        Kind="KeyboardArrowLeft" />
+        </Button>
+
+
+        <ScrollViewer Offset="{Binding ViewportOffset, Mode=OneWay}" HorizontalScrollBarVisibility="Hidden"
+                      VerticalScrollBarVisibility="Disabled"
+                      Height="200">
+            <Canvas Height="133" Width="{Binding BoardWidth}">
+                <TextBlock Canvas.Top="10">e</TextBlock>
+                <TextBlock Canvas.Top="36">B</TextBlock>
+                <TextBlock Canvas.Top="61">G</TextBlock>
+                <TextBlock Canvas.Top="87">D</TextBlock>
+                <TextBlock Canvas.Top="111">A</TextBlock>
+                <TextBlock Canvas.Top="137">E</TextBlock>
+                <Rectangle Canvas.Top="20" Canvas.Left="15" Height="1" Fill="Gray" Width="{Binding BoardWidth}" />
+                <Rectangle Canvas.Top="45" Canvas.Left="15" Height="1" Fill="Gray" Width="{Binding BoardWidth}" />
+                <Rectangle Canvas.Top="70" Canvas.Left="15" Height="1" Fill="Gray" Width="{Binding BoardWidth}" />
+                <Rectangle Canvas.Top="95" Canvas.Left="15" Height="1" Fill="Gray" Width="{Binding BoardWidth}" />
+                <Rectangle Canvas.Top="120" Canvas.Left="15" Height="1" Fill="Gray" Width="{Binding BoardWidth}" />
+                <Rectangle Canvas.Top="145" Canvas.Left="15" Height="1" Fill="Gray" Width="{Binding BoardWidth}" />
+
+
+                <ItemsControl Canvas.Top="0" Canvas.Left="0" ItemsSource="{Binding AllTabNotes}">
+                    <ItemsControl.Styles>
+                        <Style Selector="ContentPresenter">
+                            <Setter Property="Canvas.Left" Value="{ReflectionBinding TimelineX}" />
+                            <Setter Property="Canvas.Top" Value="{ReflectionBinding TabY}" />
+                        </Style>
+                    </ItemsControl.Styles>
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <Canvas Width="{Binding $parent[Canvas].Width}"
+                                    Height="200" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:FingerPosition">
+
+                            <Grid Canvas.Top="{Binding TabY}"
+                                  Canvas.Left="{Binding TimelineX}">
+                                <Ellipse Width="14" Height="14" Fill="SteelBlue" Stroke="#ACADCB"
+                                         StrokeThickness="1" />
+                                <TextBlock Text="{Binding FretBaseNumber}"
+                                           Foreground="White" FontSize="10" FontWeight="Bold"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Grid>
+
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+
+                <Line Canvas.Left="{Binding PlayheadX}"
+                      StartPoint="0,0" EndPoint="0,200"
+                      Stroke="#AD3341" StrokeThickness="3" />
+
+
+            </Canvas>
+        </ScrollViewer>
+
+
+        <StackPanel Spacing="10" VerticalAlignment="Center" HorizontalAlignment="Center" Orientation="Horizontal">
+            <Button Command="{Binding PrevCommand}" Cursor="Hand" Padding="0" Margin="0" BorderThickness="0">
+                <materialIcons:MaterialIcon Width="50" Kind="SkipPreviousOutline" />
+            </Button>
+            <Button Command="{Binding PlayCommand}" Cursor="Hand" Padding="0" Margin="0" BorderThickness="0">
+                <materialIcons:MaterialIcon Width="60" Kind="{Binding PlayIconKind}" />
+            </Button>
+            <Button Command="{Binding NextCommand}" Cursor="Hand" Padding="0" Margin="0" BorderThickness="0">
+                <materialIcons:MaterialIcon Width="50" Kind="SkipNextOutline" />
+            </Button>
+
+            <ToggleButton Classes="repeat-btn"
+                          IsChecked="{Binding IsRepeating}"
+                          Cursor="Hand"
+                          Padding="0"
+                          Margin="0"
+                          BorderThickness="0"
+                          Background="Transparent">
+                <materialIcons:MaterialIcon Width="20" Kind="Repeat" />
+            </ToggleButton>
+        </StackPanel>
+
+        <sukiUi:GlassCard VerticalAlignment="Center" HorizontalAlignment="Left" MinWidth="320">
+            <StackPanel VerticalAlignment="Center" Orientation="Horizontal" Spacing="15">
+                <Image Source="{Binding Song.Source}"
+                       Width="70"
+                       Height="70"
+                       Stretch="Uniform" />
+                <StackPanel>
+                    <TextBlock FontSize="22" Text="{Binding Song.Name}" />
+                    <TextBlock FontSize="12" Text="{Binding Song.Album}" />
+
+                </StackPanel>
+            </StackPanel>
+        </sukiUi:GlassCard>
+
+    </StackPanel>
+</UserControl>

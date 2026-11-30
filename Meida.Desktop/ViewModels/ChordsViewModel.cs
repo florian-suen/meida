@@ -189,7 +189,7 @@ public partial class ChordsViewModel : ViewModelBase
 
     private void OnChordsChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
-        Console.Write("HI");
+   
 
         if (PlayerVM.IsPlaying)
         {

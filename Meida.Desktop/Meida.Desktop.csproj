@@ -62,6 +62,10 @@
       <DependentUpon>ScalesView.axaml</DependentUpon>
       <SubType>Code</SubType>
     </Compile>
+      <Compile Update="Views\Songs\SongsView.axaml.cs">
+          <DependentUpon>SongsView.axaml</DependentUpon>
+          <SubType>Code</SubType>
+      </Compile>
   </ItemGroup>
 
   <ItemGroup>
