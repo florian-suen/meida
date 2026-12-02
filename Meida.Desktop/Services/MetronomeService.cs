@@ -16,10 +16,10 @@ public partial class MetronomeService : ObservableObject
     private static readonly LibVLC LibVlc = new();
 
     private static readonly string ClickPath =
-        Path.Combine(AppContext.BaseDirectory, "Assets", "Sounds", "Metronome.wav");
+        Path.Combine(AppContext.BaseDirectory, "Assets", "Sounds", "Metronome", "Metronome.wav");
 
     private static readonly string
-        AccentPath = Path.Combine(AppContext.BaseDirectory, "Assets", "Sounds", "MetronomeUp.wav");
+        AccentPath = Path.Combine(AppContext.BaseDirectory, "Assets", "Sounds", "Metronome", "MetronomeUp.wav");
 
     private readonly Media _clickMedia;
     private readonly Media _accentMedia;
@@ -61,6 +61,8 @@ public partial class MetronomeService : ObservableObject
 
     private void StartMetronome()
     {
+    
+        
         if (!File.Exists(ClickPath)) return;
 
         CurrentBeat = 0;
@@ -117,6 +119,7 @@ public partial class MetronomeService : ObservableObject
     {
         lock (_mediaPlayerInstance)
         {
+           
             var mediaToPlay = isAccent && File.Exists(AccentPath) ? _accentMedia : _clickMedia;
             _mediaPlayerInstance.Stop();
             _mediaPlayerInstance.Play(mediaToPlay);
@@ -131,6 +134,7 @@ public partial class MetronomeService : ObservableObject
     [RelayCommand]
     public void TogglePlay()
     {
+        
         if (IsPlaying) StopMetronome();
         else StartMetronome();
     }

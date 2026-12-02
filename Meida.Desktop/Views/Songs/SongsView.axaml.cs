@@ -6,6 +6,8 @@ namespace Meida.Desktop.Views;
 
 public partial class SongsView : UserControl
 {
+     
+    
     public SongsView()
     {
         InitializeComponent();
