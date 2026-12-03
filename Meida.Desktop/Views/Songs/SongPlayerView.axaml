@@ -20,9 +20,6 @@
         </Style>
     </UserControl.Styles>
     <StackPanel Margin="10,0">
-        <Button />
-
-
         <Button HorizontalAlignment="Left" Padding="0,10" BorderThickness="1" BorderBrush="#B7B4AF"
                 Width="50"
                 Command="{Binding GoToMainSongs}">
@@ -73,7 +70,7 @@
                     </ItemsControl.Styles>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="vm:TabNote">
-                            <Grid>
+                            <Grid HorizontalAlignment="Center" VerticalAlignment="Center">
                                 <Ellipse Width="14" Height="14" Fill="SteelBlue"
                                          Stroke="#ACADCB" StrokeThickness="1" />
                                 <TextBlock Text="{Binding FretDisplay}" 
@@ -106,6 +103,19 @@
                           Background="Transparent">
                 <materialIcons:MaterialIcon Width="20" Kind="Repeat" />
             </ToggleButton>
+
+
+            <Canvas>
+                <StackPanel Canvas.Left="30" Canvas.Top="10" MaxHeight="40" Spacing="5" Orientation="Horizontal">
+                    <ToggleButton>
+                        <materialIcons:MaterialIcon Kind="Microphone" />
+                    </ToggleButton>
+                    <ToggleButton>Bass</ToggleButton>
+                    <ToggleButton>Drum</ToggleButton>
+                </StackPanel>
+            </Canvas>
+          
+       
         </StackPanel>
         <StackPanel Spacing="10">
             <sukiUi:GlassCard VerticalAlignment="Center" HorizontalAlignment="Left" MinWidth="320" CornerRadius="5"

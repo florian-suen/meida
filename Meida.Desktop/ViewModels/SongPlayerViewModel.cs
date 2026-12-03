@@ -1,4 +1,5 @@
-﻿using System.Linq;
+﻿using System;
+using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Material.Icons;
@@ -13,8 +14,8 @@ public class TuningRender
 
 public partial class SongPlayerViewModel : ViewModelBase
 {
-    public string BoardWidth { get; set; } = "2700";
-    public string ViewportOffset { get; set; } = "0";
+    public string BoardWidth { get; set; } = "25000";
+    public string ViewportOffset { get; set; } = "60";
     public string PlayheadX { get; set; } = "15";
 
     public static readonly int[] Tops = [137, 111, 87, 61, 36, 10];
@@ -22,9 +23,6 @@ public partial class SongPlayerViewModel : ViewModelBase
 
     public TuningRender[] Tunings =>
         Song.Tab.Tuning.Notes.Select((t, i) => new TuningRender { Top = Tops[i], Note = t }).ToArray();
-    
-    
-
 
     public MaterialIconKind PlayIconKind => true ? MaterialIconKind.Play : MaterialIconKind.Pause;
 
@@ -43,6 +41,8 @@ public partial class SongPlayerViewModel : ViewModelBase
     [RelayCommand]
     private void Next()
     {
+        foreach (var t in _song.Tab.TabNotes)
+            Console.WriteLine($"{t.FretDisplay} {t.TimelineX}");
     }
 
     [RelayCommand]

@@ -9,6 +9,7 @@
     <RootNamespace>Meida.Desktop</RootNamespace>
   </PropertyGroup>
 
+  
   <ItemGroup>
       <AvaloniaResource Include="Assets\**" Exclude="Assets\Sounds\**"/>
       <Content Include="Assets\Sounds\**\*.wav" CopyToOutputDirectory="PreserveNewest"/>
@@ -63,7 +64,7 @@
   </ItemGroup>
 
   <ItemGroup>
-      <Folder Include="Assets\Songs\Downloads\"/>
+      <Folder Include="Assets\Songs\Downloads\" />
       <Folder Include="Assets\Sounds\Chords\"/>
       <Folder Include="Assets\Sounds\Metronome\"/>
       <Folder Include="Assets\Sounds\Notes\"/>

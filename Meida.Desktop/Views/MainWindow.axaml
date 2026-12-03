@@ -1,4 +1,5 @@
 <sukiUi:SukiWindow
+    Icon="avares://Meida.Desktop/Assets/AppIcon.png"
     Padding="0"
     ShowBottomBorder="False"
     RootCornerRadius="20"

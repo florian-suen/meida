@@ -59,7 +59,8 @@ public class SongsMainViewModel : ViewModelBase
                 Album = "Dookie",
                 Band = "Greenday",
                 Source = LoadBitmap("avares://Meida.Desktop/Assets/Songs/dookie.jpg"),
-                Tab = new TabData { Tuning = library.FindByName("Standard"), TabNotes = TabParser.Parse(rawTab, 4) }
+                Tab = new TabData
+                    { LeftPad = 40, Tuning = library.FindByName("Standard"), TabNotes = TabParser.Parse(rawTab, 4) }
              
             },
             new Song
@@ -182,20 +183,21 @@ public class TabData : ObservableObject
 {
     public Tuning Tuning { get; init; }
     public List<TabNote> TabNotes { get; init; }
-
+    public int LeftPad { get; set; }
     public string Key { get; init; } = "E";
 }
 
 public class TabNote : ObservableObject
 {
     public int StringIndex { get; init; }
+    public int? TargetFret { get; set; }  
     public int Fret { get; init; }
     public double Time { get; init; }
 
-
-    public string FretDisplay => Fret < 0 ? "x" : Fret.ToString();
+    public string Articulation { get; init; }
+    public string FretDisplay => Articulation.Length > 0 ? Articulation : Fret < 0 ? "X" : Fret.ToString();
     public const double PixelsPerBeat = 60;
-    public const double LeftPad = 30;
+    public double LeftPad { get; init; }
     public static readonly double[] StringY = { 20, 45, 70, 95, 120, 145 };
 
     public double TimelineX => LeftPad + Time * PixelsPerBeat;
@@ -208,16 +210,13 @@ public static class TabParser
     public static List<TabNote> Parse(string rawTab, int columnsPerBeat)
     {
         var allNotes = new List<TabNote>();
-
+        double globalTimeOffset = 0.0;
 
         var validLines = rawTab
             .Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries)
             .Select(l => l.TrimEnd())
             .Where(l => Regex.IsMatch(l, @"^[A-Ga-g#b]+\s*\|"))
             .ToList();
-
-        Console.WriteLine(validLines.Count);
-
 
         for (var i = 0; i < validLines.Count; i += 6)
         {
@@ -226,77 +225,99 @@ public static class TabParser
             var blockLines = validLines.Skip(i).Take(6).ToList();
             var repeatCount = 1;
 
-            // --- HANDLE REPEATS ---
-            // The "x8" or "x1 (Guitar 2...)" can be on ANY line, so we check all 6.
             for (var j = 0; j < 6; j++)
             {
                 var match = Regex.Match(blockLines[j], @"\|\s*x(\d+)");
                 if (match.Success)
                 {
                     repeatCount = int.Parse(match.Groups[1].Value);
-                    // Cut off the repeat text so it doesn't break the grid
-                    blockLines[j] = blockLines[j].Substring(0, match.Index + 1);
+                    blockLines[j] = blockLines[j].Substring(0, match.Index); 
                 }
             }
 
             var blockNotes = new List<TabNote>();
             double blockLength = 0;
 
-            // Clean up the lines and find the max length
             for (var stringIndex = 0; stringIndex < 6; stringIndex++)
             {
                 var line = blockLines[stringIndex];
                 var dataStart = line.IndexOf('|');
                 if (dataStart < 0) continue;
 
-                // Replace pipes with dashes to keep columns perfectly aligned
                 var data = line.Substring(dataStart + 1).Replace('|', '-');
-                blockLines[stringIndex] = data; // Save cleaned data
+                blockLines[stringIndex] = data;
 
-                // Calculate block length
                 var len = data.Length / (double)columnsPerBeat;
                 if (len > blockLength) blockLength = len;
             }
 
-            // --- EXTRACT NOTES ---
+            // Regex breakdown:
+            // 1. (?<note>[xX]|\d+)       : Captures 'x', 'X', or a number (1 or more digits)
+            // 2. (?<articulation>...)    : Captures 'br', 'b', 'h', 'p', 's', '/', or '\'
+            // 3. (?<target>\d+)?         : Optionally captures the destination number (e.g., the '12' in '14p12')
+            var noteRegex = new Regex(@"(?<note>[xX]|\d+)(?<articulation>br|b|[hps/\\])(?<target>\d+)?", RegexOptions.Compiled);
+
             for (var stringIndex = 0; stringIndex < 6; stringIndex++)
             {
                 var data = blockLines[stringIndex];
 
-                // Find Fret Numbers (including multi-digit ones like 12)
-                foreach (Match m in Regex.Matches(data, @"\d+"))
-                    blockNotes.Add(new TabNote
-                    {
-                        StringIndex = stringIndex,
-                        Fret = int.Parse(m.Value),
-                        Time = (double)m.Index / columnsPerBeat
-                    });
+                foreach (Match m in noteRegex.Matches(data))
+                {
+                    string noteValue = m.Groups["note"].Value;
+                    string articulation = m.Groups["articulation"].Success ? m.Groups["articulation"].Value : "";
+                    string targetValue = m.Groups["target"].Success ? m.Groups["target"].Value : null;
+                    
+                    double time = (double)m.Index / columnsPerBeat;
 
-                // Find Muted Notes ('x' or 'X')
-                foreach (Match m in Regex.Matches(data, @"[xX]"))
-                    blockNotes.Add(new TabNote
+                    if (noteValue.ToUpper() == "X")
                     {
-                        StringIndex = stringIndex,
-                        Fret = -1,
-                        Time = (double)m.Index / columnsPerBeat
-                    });
+                        blockNotes.Add(new TabNote
+                        {
+                            StringIndex = stringIndex,
+                            Fret = -1,
+                            TargetFret = null,
+                            Time = time,
+                            Articulation = "x"
+                        });
+                    }
+                    else
+                    {
+                        blockNotes.Add(new TabNote
+                        {
+                            StringIndex = stringIndex,
+                            Fret = int.Parse(noteValue),
+                            TargetFret = targetValue != null ? int.Parse(targetValue) : null,
+                            Time = time,
+                            Articulation = articulation
+                        });
+                    }
+                }
             }
 
-            // --- ADD TO MAIN LIST ---
             for (var r = 0; r < repeatCount; r++)
             {
-                var timeOffset = r * (blockLength + 1.0); // +1 beat pause between repeats
+                var timeOffset = globalTimeOffset + (r * blockLength);
+                
                 foreach (var note in blockNotes)
+                {
                     allNotes.Add(new TabNote
                     {
                         StringIndex = note.StringIndex,
                         Fret = note.Fret,
-                        Time = note.Time + timeOffset
+                        TargetFret = note.TargetFret,
+                        Time = note.Time + timeOffset,
+                        Articulation = note.Articulation
                     });
+                }
             }
+
+            globalTimeOffset += repeatCount * blockLength;
         }
 
-        return allNotes.OrderBy(n => n.Time).ToList();
+        return allNotes
+            .OrderBy(n => n.Time)
+            .ThenBy(n => n.StringIndex)
+            .ToList();
     }
 }
 
