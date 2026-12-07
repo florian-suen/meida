@@ -193,15 +193,21 @@ public class TabNote : ObservableObject
     public int? TargetFret { get; set; }  
     public int Fret { get; init; }
     public double Time { get; init; }
+    public string MainFretDisplay => Fret < 0 ? "X" : Fret.ToString();
 
+    public bool HasArticulation => !string.IsNullOrEmpty(Articulation) && Fret != -1;
+    public bool HasTargetFret => TargetFret.HasValue;
     public string Articulation { get; init; }
-    public string FretDisplay => Articulation.Length > 0 ? Articulation : Fret < 0 ? "X" : Fret.ToString();
-    public const double PixelsPerBeat = 60;
+
+    public const double PixelsPerBeat = 100;
     public double LeftPad { get; init; }
     public static readonly double[] StringY = { 20, 45, 70, 95, 120, 145 };
 
     public double TimelineX => LeftPad + Time * PixelsPerBeat;
     public double TabY => StringY[StringIndex] - 7;
+    
+    
+    
      
 }
 
@@ -251,11 +257,9 @@ public static class TabParser
                 if (len > blockLength) blockLength = len;
             }
 
-            // Regex breakdown:
-            // 1. (?<note>[xX]|\d+)       : Captures 'x', 'X', or a number (1 or more digits)
-            // 2. (?<articulation>...)    : Captures 'br', 'b', 'h', 'p', 's', '/', or '\'
-            // 3. (?<target>\d+)?         : Optionally captures the destination number (e.g., the '12' in '14p12')
-            var noteRegex = new Regex(@"(?<note>[xX]|\d+)(?<articulation>br|b|[hps/\\])(?<target>\d+)?", RegexOptions.Compiled);
+
+            var noteRegex = new Regex(@"(?<note>[xX]|\d+)(?<articulation>br|b|[hps/\\])?(?<target>\d+)?",
+                RegexOptions.Compiled);
 
             for (var stringIndex = 0; stringIndex < 6; stringIndex++)
             {
@@ -266,9 +270,7 @@ public static class TabParser
                     string noteValue = m.Groups["note"].Value;
                     string articulation = m.Groups["articulation"].Success ? m.Groups["articulation"].Value : "";
                     string targetValue = m.Groups["target"].Success ? m.Groups["target"].Value : null;
-                    
                     double time = (double)m.Index / columnsPerBeat;
-
                     if (noteValue.ToUpper() == "X")
                     {
                         blockNotes.Add(new TabNote
@@ -294,6 +296,7 @@ public static class TabParser
                 }
             }
 
+            
             for (var r = 0; r < repeatCount; r++)
             {
                 var timeOffset = globalTimeOffset + (r * blockLength);
@@ -314,6 +317,7 @@ public static class TabParser
             globalTimeOffset += repeatCount * blockLength;
         }
 
+        
         return allNotes
             .OrderBy(n => n.Time)
             .ThenBy(n => n.StringIndex)

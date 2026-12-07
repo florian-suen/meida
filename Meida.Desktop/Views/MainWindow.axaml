@@ -14,6 +14,7 @@
     x:DataType="vm:MainWindowViewModel"
     x:Class="Meida.Desktop.Views.MainWindow"
     xmlns:views="using:Meida.Desktop.Views"
+    xmlns:songviews="using:Meida.Desktop.Views.Songs"
     Title="Meida"
     Width="1024" Height="768"
     WindowDecorations="None"
@@ -22,6 +23,23 @@
     BorderBrush="#6DFF18"
     WindowStartupLocation="CenterScreen">
 
+
+    <sukiUi:SukiWindow.DataTemplates>
+        <DataTemplate DataType="vm:SongsMainViewModel">
+
+
+            <songviews:SongsMainView />
+
+        </DataTemplate>
+        <DataTemplate DataType="vm:SongPlayerViewModel">
+
+
+            <songviews:SongPlayerView />
+
+        </DataTemplate>
+    </sukiUi:SukiWindow.DataTemplates>
+    
+    
     <sukiUi:SukiWindow.Styles>
         <Style Selector="Ellipse.header-beat">
             <Setter Property="Fill" Value="#555555" />

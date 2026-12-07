@@ -1,17 +1,38 @@
-﻿<UserControl xmlns="https://github.com/avaloniaui"
+﻿ 
+<UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:sukiUi="clr-namespace:SukiUI.Controls;assembly=SukiUI"
+             xmlns:local="using:Meida.Desktop.Views" 
              xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
              xmlns:vm="using:Meida.Desktop.ViewModels"
              x:Class="Meida.Desktop.Views.Songs.SongPlayerView"
              x:DataType="vm:SongPlayerViewModel">
     <UserControl.Styles>
+
+        <Style Selector="local|TimelineScrubber:pointerover">
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+        
         <Style Selector="sukiUi|GlassCard.current">
             <Setter Property="Background" Value="Aqua" />
         </Style>
+        <Style Selector="ToggleButton.inst-btn:checked">
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="Background" Value="#318FA2" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+        <Style Selector="ToggleButton.inst-btn:checked:pointerover">
+            <Setter Property="Background" Value="IndianRed" />
+        </Style>
+
+        <Style Selector="ToggleButton.inst-btn:pointerover">
+            <Setter Property="Background" Value="#318FA2" />
+            <Setter Property="BorderBrush" Value="#33A3B7" />
+        </Style>
+        
         <Style Selector="ToggleButton.repeat-btn">
             <Setter Property="Foreground" Value="Gray" />
         </Style>
@@ -26,11 +47,13 @@
             <materialIcons:MaterialIcon VerticalAlignment="Center" HorizontalAlignment="Center"
                                         Kind="KeyboardArrowLeft" />
         </Button>
-        <ScrollViewer Offset="{Binding ViewportOffset, Mode=OneWay}" HorizontalScrollBarVisibility="Visible"
+
+        <ScrollViewer Margin="10,0" Offset="{Binding ViewportOffset, Mode=OneWay}" x:Name="TabScrollViewer"
+                      HorizontalScrollBarVisibility="Hidden"
                       VerticalScrollBarVisibility="Disabled"
                       Height="200">
             <Canvas Height="160" Width="{Binding BoardWidth}">
-                <ItemsControl ItemsSource="{Binding Tunings }">
+                <ItemsControl ItemsSource="{Binding Tunings}">
                     <ItemsControl.ItemContainerTheme>
                         <ControlTheme TargetType="ContentPresenter" x:DataType="vm:TuningRender">
                             <Setter Property="Canvas.Top" Value="{Binding Top}" />
@@ -45,7 +68,7 @@
                     <ItemsControl.ItemTemplate>
                         <DataTemplate DataType="vm:TuningRender">
                             <Canvas>
-                                <TextBlock Text="{Binding Note  }" />
+                                <TextBlock Text="{Binding Note}" />
                             </Canvas>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
@@ -56,40 +79,35 @@
                 <Rectangle Canvas.Top="95" Canvas.Left="15" Height="1" Fill="Gray" Width="{Binding BoardWidth}" />
                 <Rectangle Canvas.Top="120" Canvas.Left="15" Height="1" Fill="Gray" Width="{Binding BoardWidth}" />
                 <Rectangle Canvas.Top="145" Canvas.Left="15" Height="1" Fill="Gray" Width="{Binding BoardWidth}" />
-                <ItemsControl ItemsSource="{Binding Song.Tab.TabNotes}">
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <Canvas Width="{Binding $parent[Canvas].Width}" Height="160" />
-                        </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                    <ItemsControl.Styles>
-                        <Style Selector="ContentPresenter">
-                            <Setter Property="Canvas.Left" Value="{ReflectionBinding TimelineX}" />
-                            <Setter Property="Canvas.Top" Value="{ReflectionBinding TabY}" />
-                        </Style>
-                    </ItemsControl.Styles>
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate x:DataType="vm:TabNote">
-                            <Grid HorizontalAlignment="Center" VerticalAlignment="Center">
-                                <Ellipse Width="14" Height="14" Fill="SteelBlue"
-                                         Stroke="#ACADCB" StrokeThickness="1" />
-                                <TextBlock Text="{Binding FretDisplay}" 
-                                           Foreground="White" FontSize="10" FontWeight="Bold"
-                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
-                            </Grid>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-                <Line Canvas.Left="{Binding PlayheadX}" StartPoint="0,0" EndPoint="0,160"
+                <local:TabNotesRenderer Song="{Binding Song}"
+                                        PlayheadX="{Binding PlayheadX}"
+                                        ViewportOffsetX="{Binding #TabScrollViewer.Offset.X}"
+                                        ViewportWidth="{Binding #TabScrollViewer.Bounds.Width}"
+                                        Width="{Binding BoardWidth}"
+                                        Height="160" />
+                <Line Canvas.Left="{Binding PlayheadX}"
+                      StartPoint="0,0" EndPoint="0,160"
                       Stroke="#AD3341" StrokeThickness="3" />
             </Canvas>
+
         </ScrollViewer>
+        <local:TimelineScrubber
+            Height="40"
+            Margin="10,20"
+            Minimum="15"
+            Maximum="{Binding MaxPlayheadX}"
+            Value="{Binding PlayheadX, Mode=TwoWay}" />
+       
         <StackPanel Spacing="10" VerticalAlignment="Center" HorizontalAlignment="Center" Orientation="Horizontal">
             <Button Command="{Binding PrevCommand}" Cursor="Hand" Padding="0" Margin="0" BorderThickness="0">
                 <materialIcons:MaterialIcon Width="50" Kind="SkipPreviousOutline" />
             </Button>
-            <Button Command="{Binding PlayCommand}" Cursor="Hand" Padding="0" Margin="0" BorderThickness="0">
-                <materialIcons:MaterialIcon Width="60" Kind="{Binding PlayIconKind}" />
+            <Button Background="WhiteSmoke" Width="55" Height="55" CornerRadius="100" Command="{Binding PlayCommand}"
+                    Cursor="Hand"
+                    Padding="0"
+                    Margin="0"
+                    BorderThickness="0">
+                <materialIcons:MaterialIcon Foreground="#2D0C1A" Width="40" Kind="{Binding PlayIconKind}" />
             </Button>
             <Button Command="{Binding NextCommand}" Cursor="Hand" Padding="0" Margin="0" BorderThickness="0">
                 <materialIcons:MaterialIcon Width="50" Kind="SkipNextOutline" />
@@ -107,19 +125,19 @@
 
             <Canvas>
                 <StackPanel Canvas.Left="30" Canvas.Top="10" MaxHeight="40" Spacing="5" Orientation="Horizontal">
-                    <ToggleButton>
+                    <ToggleButton Classes="inst-btn">
                         <materialIcons:MaterialIcon Kind="Microphone" />
                     </ToggleButton>
-                    <ToggleButton>Bass</ToggleButton>
-                    <ToggleButton>Drum</ToggleButton>
+                    <ToggleButton Classes="inst-btn">Bass</ToggleButton>
+                    <ToggleButton Classes="inst-btn">Drum</ToggleButton>
                 </StackPanel>
             </Canvas>
           
        
         </StackPanel>
-        <StackPanel Spacing="10">
+        <StackPanel Margin="55,60,0,0" Orientation="Horizontal" Spacing="20">
             <sukiUi:GlassCard VerticalAlignment="Center" HorizontalAlignment="Left" MinWidth="320" CornerRadius="5"
-                              Margin="55,60,0,0" Classes="Accent">
+                              Classes="Accent">
             <StackPanel VerticalAlignment="Center" Orientation="Horizontal" Spacing="15">
                 <Image Source="{Binding Song.Source}"
                        Width="70"
@@ -132,15 +150,26 @@
                 </StackPanel>
             </StackPanel>
         </sukiUi:GlassCard>
-            <sukiUi:GlassCard VerticalAlignment="Center" HorizontalAlignment="Left" MinWidth="320" CornerRadius="5"
-                              Margin="55,60,0,0" Classes="Accent">
+            <StackPanel Margin="0,5,0,0" Orientation="Vertical" Spacing="10">
+
                 <StackPanel VerticalAlignment="Center" Orientation="Horizontal" Spacing="15">
-                    <TextBlock FontSize="22" Text="BPM 120" />
-                    <StackPanel>
-                        <TextBlock FontSize="22" Text="Key E" />
-                    </StackPanel>
+                    <TextBlock VerticalAlignment="Center" FontSize="14" Text="BPM" />
+                    <TextBlock VerticalAlignment="Center" FontSize="16" Text="120" />
                 </StackPanel>
-            </sukiUi:GlassCard>
+
+
+                <StackPanel VerticalAlignment="Center" Orientation="Horizontal" Spacing="15">
+                    <TextBlock VerticalAlignment="Center" FontSize="14" Text="Key" />
+                    <TextBlock VerticalAlignment="Center" FontSize="16" Text="E" />
+                </StackPanel>
+                <StackPanel VerticalAlignment="Center" Orientation="Horizontal" Spacing="15">
+                    <TextBlock VerticalAlignment="Center" FontSize="14" Text="Timing" />
+                    <TextBlock VerticalAlignment="Center" FontSize="16" Text="4/4" />
+                </StackPanel>
+
+            </StackPanel>
+          
+            
         </StackPanel>
     </StackPanel>
 </UserControl>

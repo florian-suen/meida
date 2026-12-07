@@ -84,7 +84,7 @@ public partial class MainWindowViewModel : ViewModelBase
                     Width = 24,
                     Height = 24
                 },
-                PageContent = new SongsView()
+                PageContent = new SongsView { DataContext = new SongsViewModel() }
             },
             new SukiSideMenuItem
             {
