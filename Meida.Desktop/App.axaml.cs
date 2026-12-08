@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using Meida.Desktop.Services;
 using Meida.Desktop.ViewModels;
 using Meida.Desktop.Views;
 using Microsoft.Extensions.DependencyInjection;
@@ -43,5 +44,6 @@ public static class ServiceCollectionExtensions
         collection.AddSingleton<PlayerViewModel>();
         collection.AddTransient<ChordsViewModel>();
         collection.AddTransient<MainWindowViewModel>();
+        collection.AddSingleton<SettingsService>();
     }
 }

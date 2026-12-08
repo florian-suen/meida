@@ -1,34 +1,51 @@
-﻿namespace Meida.Desktop.ViewModels;
+﻿using System;
+using System.Collections.ObjectModel;
+using CommunityToolkit.Mvvm.ComponentModel;
+using Meida.Desktop.Services;
+using SukiUI;
+using SukiUI.Enums;
 
-public class SettingsViewModel : ViewModelBase
+namespace Meida.Desktop.ViewModels;
+
+public partial class SettingsViewModel : ViewModelBase
 {
-    private bool _option1Enabled;
+    private readonly SettingsService _settingsService;
+    private readonly AppSettings _settings;
 
-    private double _option2Value = 50;
+    [ObservableProperty] private SukiColor? _selectedColour;
 
-    public bool Option1Enabled
+    public ObservableCollection<SukiColor> Colours { get; } = new()
     {
-        get => _option1Enabled;
-        set
+        SukiColor.Red,
+        SukiColor.Orange,
+        SukiColor.Blue,
+        SukiColor.Green
+    };
+
+    public SettingsViewModel(SettingsService settingsService)
+    {
+        _settingsService = settingsService;
+        _settings = settingsService.Settings;
+
+
+        if (Enum.TryParse<SukiColor>(_settings.ColorTheme, out var savedColor))
         {
-            if (_option1Enabled != value)
-            {
-                _option1Enabled = value;
-                OnPropertyChanged();
-            }
+            _selectedColour = savedColor;
         }
+        else
+        {
+            _selectedColour = SukiColor.Red;
+        }
+
+
+        SukiTheme.GetInstance().ChangeColorTheme(_selectedColour.Value);
     }
 
-    public double Option2Value
+    partial void OnSelectedColourChanged(SukiColor? value)
     {
-        get => _option2Value;
-        set
-        {
-            if (_option2Value != value)
-            {
-                _option2Value = value;
-                OnPropertyChanged();
-            }
-        }
+        if (value is null) return;
+        SukiTheme.GetInstance().ChangeColorTheme(value.Value);
+        _settings.ColorTheme = value.Value.ToString();
+        _settingsService.Save(_settings);
     }
 }

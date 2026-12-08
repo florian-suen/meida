@@ -67,17 +67,18 @@ public class TabNotesRenderer : Control
             return;
 
         double leftPad = Song.Tab.LeftPad;
-
         var viewportWidth = ViewportWidth > 0 ? ViewportWidth : 700;
-
-
         var visibleStart = ViewportOffsetX - 1000;
         var visibleEnd = ViewportOffsetX + viewportWidth + 1000;
 
-        foreach (var note in Song.Tab.TabNotes)
+        var slidePen = new Pen(Brushes.CornflowerBlue, 2);
+
+        for (var i = 0; i < Song.Tab.TabNotes.Count; i++)
         {
+            var note = Song.Tab.TabNotes[i];
             var x = leftPad + note.TimelineX;
 
+            
             if (x + 32 < visibleStart || x > visibleEnd)
                 continue;
 
@@ -107,18 +108,45 @@ public class TabNotesRenderer : Control
             {
                 var artText = note.Articulation ?? "";
 
-                if (note.HasTargetFret && note.TargetFret != null)
-                    artText += note.TargetFret;
+                var isSlideUp = artText.Contains("/");
+                var isSlideDown = artText.Contains("\\");
 
-                if (!string.IsNullOrEmpty(artText))
+                if (isSlideUp || isSlideDown)
                 {
-                    var artLayout = new TextLayout(
-                        artText,
-                        ArtTypeface,
-                        10,
-                        ArtBrush);
+                    // ✅ Slide line always drawn
+                    double slideLength = 15;
+                    var endX = cx + slideLength;
+                    var endY = isSlideUp ? cy - 10 : cy + 10;
 
-                    artLayout.Draw(context, new Point(cx + 7, cy - 13));
+                    context.DrawLine(slidePen, new Point(cx + 10, cy - 2), new Point(endX, endY));
+
+
+                    if (note.HasTargetFret && note.TargetFret != null)
+                    {
+                        var targetFretText = note.TargetFret.ToString();
+                        var targetFretLayout = new TextLayout(
+                            targetFretText,
+                            FretTypeface,
+                            10,
+                            TextBrush);
+
+                        targetFretLayout.Draw(
+                            context,
+                            new Point(
+                                endX - targetFretLayout.Width / 2 + 4,
+                                endY - targetFretLayout.Height / 2));
+                    }
+                }
+                else
+                {
+                    if (note.HasTargetFret && note.TargetFret != null)
+                        artText += note.TargetFret;
+
+                    if (!string.IsNullOrEmpty(artText))
+                    {
+                        var artLayout = new TextLayout(artText, ArtTypeface, 10, ArtBrush);
+                        artLayout.Draw(context, new Point(cx + 9, cy - 13));
+                    }
                 }
             }
         }

@@ -68,17 +68,17 @@
                     <ItemsControl.ItemTemplate>
                         <DataTemplate DataType="vm:TuningRender">
                             <Canvas>
-                                <TextBlock Text="{Binding Note}" />
+                                <TextBlock FontSize="12" Text="{Binding Note}" />
                             </Canvas>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
-                <Rectangle Canvas.Top="20" Canvas.Left="15" Height="1" Fill="Gray" Width="{Binding BoardWidth}" />
-                <Rectangle Canvas.Top="45" Canvas.Left="15" Height="1" Fill="Gray" Width="{Binding BoardWidth}" />
-                <Rectangle Canvas.Top="70" Canvas.Left="15" Height="1" Fill="Gray" Width="{Binding BoardWidth}" />
-                <Rectangle Canvas.Top="95" Canvas.Left="15" Height="1" Fill="Gray" Width="{Binding BoardWidth}" />
-                <Rectangle Canvas.Top="120" Canvas.Left="15" Height="1" Fill="Gray" Width="{Binding BoardWidth}" />
-                <Rectangle Canvas.Top="145" Canvas.Left="15" Height="1" Fill="Gray" Width="{Binding BoardWidth}" />
+                <Rectangle Canvas.Top="20" Canvas.Left="20" Height="1" Fill="Gray" Width="{Binding BoardWidth}" />
+                <Rectangle Canvas.Top="45" Canvas.Left="20" Height="1" Fill="Gray" Width="{Binding BoardWidth}" />
+                <Rectangle Canvas.Top="70" Canvas.Left="20" Height="1" Fill="Gray" Width="{Binding BoardWidth}" />
+                <Rectangle Canvas.Top="95" Canvas.Left="20" Height="1" Fill="Gray" Width="{Binding BoardWidth}" />
+                <Rectangle Canvas.Top="120" Canvas.Left="20" Height="1" Fill="Gray" Width="{Binding BoardWidth}" />
+                <Rectangle Canvas.Top="145" Canvas.Left="20" Height="1" Fill="Gray" Width="{Binding BoardWidth}" />
                 <local:TabNotesRenderer Song="{Binding Song}"
                                         PlayheadX="{Binding PlayheadX}"
                                         ViewportOffsetX="{Binding #TabScrollViewer.Offset.X}"
@@ -89,15 +89,25 @@
                       StartPoint="0,0" EndPoint="0,160"
                       Stroke="#AD3341" StrokeThickness="3" />
             </Canvas>
-
         </ScrollViewer>
-        <local:TimelineScrubber
-            Height="40"
-            Margin="10,20"
-            Minimum="15"
-            Maximum="{Binding MaxPlayheadX}"
-            Value="{Binding PlayheadX, Mode=TwoWay}" />
-       
+        <StackPanel Orientation="Horizontal" Spacing="10" Margin="25,10, 10, 10">
+            <TextBlock Text="{Binding CurrentTimeDisplay}"
+                       FontSize="14"
+                       FontWeight="SemiBold"
+                       VerticalAlignment="Center"
+                       MinWidth="40" />
+            <local:TimelineScrubber
+                Height="40"
+                Width="600"
+                Minimum="20"
+                Maximum="{Binding MaxPlayheadX}"
+                Value="{Binding PlayheadX, Mode=TwoWay}" />
+            <TextBlock Text="{Binding TotalTimeDisplay}"
+                       FontSize="14"
+                       FontWeight="SemiBold"
+                       VerticalAlignment="Center" Margin="8,0,0,0"
+                       MinWidth="40" />
+        </StackPanel>
         <StackPanel Spacing="10" VerticalAlignment="Center" HorizontalAlignment="Center" Orientation="Horizontal">
             <Button Command="{Binding PrevCommand}" Cursor="Hand" Padding="0" Margin="0" BorderThickness="0">
                 <materialIcons:MaterialIcon Width="50" Kind="SkipPreviousOutline" />
@@ -112,17 +122,16 @@
             <Button Command="{Binding NextCommand}" Cursor="Hand" Padding="0" Margin="0" BorderThickness="0">
                 <materialIcons:MaterialIcon Width="50" Kind="SkipNextOutline" />
             </Button>
-            <ToggleButton Classes="repeat-btn"
-                          IsChecked="{Binding IsRepeating}"
-                          Cursor="Hand"
-                          Padding="0"
-                          Margin="0"
-                          BorderThickness="0"
-                          Background="Transparent">
+            <ToggleButton
+                Classes="repeat-btn"
+                IsChecked="{Binding IsRepeating}"
+                Cursor="Hand"
+                Padding="0"
+                Margin="0"
+                BorderThickness="0"
+                Background="Transparent">
                 <materialIcons:MaterialIcon Width="20" Kind="Repeat" />
             </ToggleButton>
-
-
             <Canvas>
                 <StackPanel Canvas.Left="30" Canvas.Top="10" MaxHeight="40" Spacing="5" Orientation="Horizontal">
                     <ToggleButton Classes="inst-btn">

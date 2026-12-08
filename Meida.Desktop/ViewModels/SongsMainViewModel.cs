@@ -60,7 +60,7 @@ public class SongsMainViewModel : ViewModelBase
                 Band = "Greenday",
                 Source = LoadBitmap("avares://Meida.Desktop/Assets/Songs/dookie.jpg"),
                 Tab = new TabData
-                    { LeftPad = 40, Tuning = library.FindByName("Standard"), TabNotes = TabParser.Parse(rawTab, 4) }
+                    { LeftPad = 40, Tuning = library.FindByName("Eb Standard"), TabNotes = TabParser.Parse(rawTab, 4) }
              
             },
             new Song
@@ -224,6 +224,8 @@ public static class TabParser
             .Where(l => Regex.IsMatch(l, @"^[A-Ga-g#b]+\s*\|"))
             .ToList();
 
+ 
+        
         for (var i = 0; i < validLines.Count; i += 6)
         {
             if (i + 6 > validLines.Count) break;
@@ -267,9 +269,12 @@ public static class TabParser
 
                 foreach (Match m in noteRegex.Matches(data))
                 {
+                   
+                    
                     string noteValue = m.Groups["note"].Value;
                     string articulation = m.Groups["articulation"].Success ? m.Groups["articulation"].Value : "";
                     string targetValue = m.Groups["target"].Success ? m.Groups["target"].Value : null;
+                    
                     double time = (double)m.Index / columnsPerBeat;
                     if (noteValue.ToUpper() == "X")
                     {

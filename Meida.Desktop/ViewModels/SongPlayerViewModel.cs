@@ -17,9 +17,28 @@ public class TuningRender
 
 public partial class SongPlayerViewModel : ViewModelBase
 {
+    private double _currentBeat;
     private CancellationTokenSource? _cts;
     private Task? _playTask;
     private readonly object _syncLock = new();
+
+
+    private bool _isScrubbing;
+
+    public bool IsScrubbing
+    {
+        get => _isScrubbing;
+        set
+        {
+            _isScrubbing = value;
+            if (!value && IsPlaying)
+            {
+                double leftPad = Song?.Tab?.LeftPad ?? 0;
+                _currentBeat = Math.Max(0, (PlayheadX - leftPad) / 60.0);
+            }
+        }
+    }
+    
 
     public double MaxPlayheadX => Song?.Tab?.TabNotes?.Count > 0
         ? BoardWidth
@@ -27,6 +46,8 @@ public partial class SongPlayerViewModel : ViewModelBase
 
     partial void OnPlayheadXChanged(double value)
     {
+     
+        
         UpdateViewportToPlayhead();
     }
 
@@ -47,19 +68,25 @@ public partial class SongPlayerViewModel : ViewModelBase
 
     [ObservableProperty] private bool _isRepeating;
 
-    [ObservableProperty] private double _playheadX = 15;
+
+    [NotifyPropertyChangedFor(nameof(CurrentTimeDisplay))]
+    [NotifyPropertyChangedFor(nameof(CurrentTimeSeconds))]
+    [ObservableProperty]
+    private double _playheadX = 20;
 
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Tunings))]
     [NotifyPropertyChangedFor(nameof(BoardWidth))]
     [NotifyPropertyChangedFor(nameof(MaxOffsetX))]
+    [NotifyPropertyChangedFor(nameof(TotalTimeDisplay))]
+    [NotifyPropertyChangedFor(nameof(TotalTimeSeconds))]
     private Song _song;
 
 
     partial void OnSongChanged(Song? value)
     {
-        PlayheadX = 15;
+        PlayheadX = 20;
         ViewportOffsetX = 0;
         _ = StopLoopAsync();
     }
@@ -96,8 +123,7 @@ public partial class SongPlayerViewModel : ViewModelBase
 
 
         double leftPad = Song.Tab.LeftPad;
-        var maxBeat = Song.Tab.TabNotes[^1].Time;
-        var maxX = leftPad + maxBeat * 60.0;
+        var maxX = leftPad + Song.Tab.TabNotes[^1].TimelineX;
 
         if (PlayheadX >= maxX)
         {
@@ -126,31 +152,35 @@ public partial class SongPlayerViewModel : ViewModelBase
             double leftPad = Song.Tab.LeftPad;
 
 
-            var currentBeat = Math.Max(0, PlayheadX / pixelsPerBeat);
+            _currentBeat = Math.Max(0, PlayheadX / pixelsPerBeat);
 
             while (!token.IsCancellationRequested)
             {
-                var maxBeat = Song.Tab.TabNotes[^1].Time;
-                var maxX = leftPad + maxBeat * pixelsPerBeat;
+                var maxX = leftPad + MaxPlayheadX;
 
-                Console.WriteLine($"{PlayheadX} - {maxX}");
+               
                 if (PlayheadX >= maxX)
                 {
                     if (!IsRepeating) break;
 
                     PlayheadX = 15;
-                    currentBeat = 0;
+                    _currentBeat = 0;
                     ViewportOffsetX = 0;
                     await Task.Delay(500, token);
                     continue;
                 }
 
                 var stepSeconds = 0.016;
-                currentBeat += beatsPerSecond * stepSeconds;
-                PlayheadX = currentBeat * pixelsPerBeat;
+                //_currentBeat += beatsPerSecond * stepSeconds;
+                //PlayheadX = _currentBeat * pixelsPerBeat;
 
 
-                UpdateViewportToPlayhead();
+                if (!_isScrubbing)
+                {
+                    _currentBeat += beatsPerSecond * stepSeconds;
+                    PlayheadX = leftPad + _currentBeat * 60.0;
+                    UpdateViewportToPlayhead();
+                }
 
                 await Task.Delay((int)(stepSeconds * 1000), token);
             }
@@ -214,15 +244,70 @@ public partial class SongPlayerViewModel : ViewModelBase
     private void Prev()
     {
         _ = StopLoopAsync();
-        PlayheadX = 15;
-        ViewportOffsetX = 0;
+        PlayheadX = PlayheadX - 100 < 15 ? 15 : PlayheadX - 100; 
     }
 
     [RelayCommand]
     private void Next()
     {
-        Console.WriteLine(BoardWidth);
-        Console.WriteLine(ViewportOffsetX);
-        Console.WriteLine(ViewportWidth);
+        _ = StopLoopAsync();
+        PlayheadX = PlayheadX + 100 > MaxPlayheadX ? MaxPlayheadX : PlayheadX + 100;
     }
+
+    public string CurrentTimeDisplay => FormatTime(CurrentTimeSeconds);
+    public string TotalTimeDisplay => FormatTime(TotalTimeSeconds);
+
+    public double CurrentTimeSeconds
+    {
+        get
+        {
+            if (Song?.Tab?.TabNotes == null || Song.Tab.TabNotes.Count == 0)
+                return 0;
+
+            double leftPad = Song.Tab.LeftPad;
+            var pixelsPerBeat = 60.0;
+            var beatsPerSecond = 2.0;
+
+
+            var beats = (PlayheadX - leftPad) / pixelsPerBeat;
+            var current = Math.Max(0, beats / beatsPerSecond);
+
+            if (current > TotalTimeSeconds) return TotalTimeSeconds;
+            return current;
+        }
+    }
+
+    public double TotalTimeSeconds
+    {
+        get
+        {
+            if (Song?.Tab?.TabNotes == null || Song.Tab.TabNotes.Count == 0)
+                return 0;
+
+            double leftPad = Song.Tab.LeftPad;
+            var pixelsPerBeat = 60.0;
+            var beatsPerSecond = 2.0;
+
+            var lastNoteX = Song.Tab.TabNotes[^1].TimelineX;
+            var beats = lastNoteX / pixelsPerBeat;
+            return beats / beatsPerSecond;
+        }
+    }
+
+    private string FormatTime(double totalSeconds)
+    {
+        if (totalSeconds <= 0) return "0:00";
+
+        var minutes = (int)(totalSeconds / 60);
+        var seconds = (int)(totalSeconds % 60);
+        return $"{minutes}:{seconds:D2}";
+    }
+
+ 
+    
+ 
+     
+    
+    
+    
 }

@@ -24,7 +24,7 @@ public partial class MainWindowViewModel : ViewModelBase
     public ChordsViewModel Chords { get; }
 
 
-    public MainWindowViewModel(PlayerViewModel playerVm, ChordsViewModel chordsVm)
+    public MainWindowViewModel(PlayerViewModel playerVm, ChordsViewModel chordsVm, SettingsService settingsService)
     {
         Chords = chordsVm;
         Player = playerVm;
@@ -95,7 +95,7 @@ public partial class MainWindowViewModel : ViewModelBase
                     Width = 24,
                     Height = 24
                 },
-                PageContent = new SettingsView()
+                PageContent = new SettingsView { DataContext = new SettingsViewModel(settingsService) }
             }
         ];
 
